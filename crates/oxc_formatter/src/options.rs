@@ -1,4 +1,4 @@
-use std::sync::Arc;
+use std::{fmt, str::FromStr, sync::Arc};
 
 use oxc_formatter_core::{
     CoreFormatOptions, Format, IndentStyle, IndentWidth, LineEnding, LineWidth,
@@ -36,6 +36,8 @@ pub struct JsFormatOptions {
     pub semicolons: Semicolons,
     /// Whether to add non-necessary parentheses to arrow functions. Defaults to "always".
     pub arrow_parentheses: ArrowParentheses,
+    /// Where the opening brace of a block-like construct is placed. Defaults to "1tbs".
+    pub brace_style: BraceStyle,
     /// Whether to insert spaces around brackets in object literals. Defaults to true.
     pub bracket_spacing: BracketSpacing,
     /// Whether to hug the closing bracket of multiline HTML/JSX tags to the end of the last line, rather than being alone on the following line. Defaults to false.
@@ -313,6 +315,60 @@ pub enum ArrowParentheses {
 impl ArrowParentheses {
     pub const fn is_as_needed(self) -> bool {
         matches!(self, Self::AsNeeded)
+    }
+}
+
+/// Where the opening brace of a block-like construct is placed.
+///
+/// Mirrors `@stylistic/brace-style`. Only [`BraceStyle::OneTbs`] is Prettier-compatible.
+#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
+pub enum BraceStyle {
+    /// Prettier's behavior: `{` stays on the line that introduced the block,
+    /// and `else` / `catch` / `finally` share a line with `}`.
+    #[default]
+    OneTbs,
+    /// Like [`BraceStyle::OneTbs`], except that `else` / `catch` / `finally`
+    /// (and the `while` of a `do...while`) start a new line.
+    Stroustrup,
+    /// Every opening brace of a block goes on a line of its own.
+    Allman,
+}
+
+impl BraceStyle {
+    /// Whether the opening brace is preceded by a line break instead of a space.
+    pub const fn breaks_before_open_brace(self) -> bool {
+        matches!(self, Self::Allman)
+    }
+
+    /// Whether `else` / `catch` / `finally` / `while` start on their own line
+    /// rather than sharing one with the preceding `}`.
+    pub const fn breaks_before_keyword(self) -> bool {
+        matches!(self, Self::Stroustrup | Self::Allman)
+    }
+}
+
+impl FromStr for BraceStyle {
+    type Err = &'static str;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s {
+            "1tbs" => Ok(Self::OneTbs),
+            "stroustrup" => Ok(Self::Stroustrup),
+            "allman" => Ok(Self::Allman),
+            _ => Err(
+                "Value not supported for Brace style. Supported values are '1tbs', 'stroustrup' and 'allman'.",
+            ),
+        }
+    }
+}
+
+impl fmt::Display for BraceStyle {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            BraceStyle::OneTbs => "1tbs",
+            BraceStyle::Stroustrup => "stroustrup",
+            BraceStyle::Allman => "allman",
+        })
     }
 }
 
