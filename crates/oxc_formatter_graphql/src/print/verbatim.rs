@@ -10,7 +10,10 @@
 //! what follows it is atomic or breaks inside its own `[` / `{`, so a break after the `:` gains no width.
 //! Change both of its sides together.
 
-use oxc_formatter_core::{builders::text, write};
+use oxc_formatter_core::{
+    builders::{space, text},
+    write,
+};
 use oxc_graphql_parser::ast::{self, Name, Type, Value, Variable};
 use oxc_span::Span;
 
@@ -129,7 +132,8 @@ pub(super) fn write_colon_pair<'a>(
     }
     head.write(f);
     flush_trailing_before_literal(head_span.end, f);
-    write!(f, ": ");
+    // `space()`, not `" "`: a next-line object value's break drops it
+    write!(f, [":", space()]);
     if let Some(tail) = tail {
         tail.write(f);
     }
