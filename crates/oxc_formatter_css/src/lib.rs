@@ -26,5 +26,5 @@ pub use crate::{
         CssEmbeddedIn, CssRoot, ParsedCss, format, format_to_ir, format_with_session,
         parse_for_format,
     },
-    options::{CssFormatOptions, CssVariant, QuoteStyle, TrailingCommas},
+    options::{BraceStyle, CssFormatOptions, CssVariant, QuoteStyle, TrailingCommas},
 };
